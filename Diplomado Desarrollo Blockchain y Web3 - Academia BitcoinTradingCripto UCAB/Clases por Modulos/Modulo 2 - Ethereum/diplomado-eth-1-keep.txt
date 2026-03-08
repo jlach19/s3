@@ -1,0 +1,834 @@
+Muchas gracias a todos, quedo atento a las dudas.
+Seguimos en contacto!!!
+
+Módulo 2 | Ethereum | Clase 4
+Jueves 19 de Diciembre, 2024
+
+Prof. Rubén Santana
+https://x.com/0xrubens
+
+Temas de la clase
+(continuar lo que faltó de la clase pasada)
+	* Un vistazo a los frameworks
+		* Hardhat:  https://hardhat.org, 
+		* Scaffold-eth:   https://scaffoldeth.io
+(temas de la clase de hoy)
+	* DeFi, Exchanges, Stablecoins
+	* Crear un Pool en Uniswap
+	* Usar los contratos de Uniswap V2.
+	* Otros conceptos (ReFi, DeSci, RWA, DAOs, Gobernanza)
+(para continuar el aprendizaje:
+https://solidity-by-example.org/ 
+https://www.useweb3.xyz/ )
+
+Links útiles
+
+Faucets para solicitar ether de prueba
+https://faucet.aragua.org
+https://faucet.ethkipu.org
+
+IDE de programación Online
+https://remix.ethereum.org/
+
+Diapositivas
+clase3
+https://docs.google.com/presentation/d/1ADpJP_PpwViToWNO-Ugez2CwPmFOASzTw5PO-4Dftvk/
+clase4
+https://docs.google.com/presentation/d/17CXxGNXu5zeDZJkmsO9NofLDTK5HN_fNl4x65S_DPzw/
+
+Gitbook colaborativo con toda la información
+https://eth-kipu.gitbook.io/ethereum-developer-pack
+
+Ambiente de Desarrollo web3 completo / back-end y front-end
+-https://git-scm.com
+-https://nodejs.org/en
+-https://code.visualstudio.com/
+-https://scaffoldeth.io/
+
+Extensiones Visual Studio
+-Solidity (de Juan Blanco)
+-Codeium
+-Tailwind CSS IntelliSense
+-ES7 + React/Redux/.. Snippets
+
+Frase Semilla del blockchain local de Hardhat
+test test test test test test test test test test test junk
+
+Tutorial Scaffold-eth en Video
+https://www.loom.com/share/279a0b77664242638108f9c51bff2380
+
+Uniswap
+página: https://app.uniswap.org/
+documentación-v2: https://docs.uniswap.org/contracts/v2/reference/smart-contracts/router-02
+router en sepolia: https://sepolia.etherscan.io/address/0xee567fe1712faf6149d80da1e6934e354124cfe3#code
+
+
+Contrato Crea tu propio Exchange Descentralizado
+
+TOKENS
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+// TokenA
+contract TokenA is ERC20 {
+    constructor(uint256 initialSupply) ERC20("Token A", "TKA") {
+        _mint(msg.sender, initialSupply);
+    }
+}
+
+// TokenB
+contract TokenB is ERC20 {
+    constructor(uint256 initialSupply) ERC20("Token B", "TKB") {
+        _mint(msg.sender, initialSupply);
+    }
+}
+
+
+
+EXCHANGE
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract SimpleDEX {
+    IERC20 public tokenA;
+    IERC20 public tokenB;
+
+    uint256 public reserveA; // Reserva de TokenA
+    uint256 public reserveB; // Reserva de TokenB
+
+    constructor(address _tokenA, address _tokenB) {
+        tokenA = IERC20(_tokenA);
+        tokenB = IERC20(_tokenB);
+    }
+
+    // Añadir liquidez al pool
+    function addLiquidity(uint256 amountA, uint256 amountB) public {
+        require(amountA > 0 && amountB > 0, "Cantidad invalida");
+
+        // Transferir tokens desde el proveedor de liquidez al contrato
+        tokenA.transferFrom(msg.sender, address(this), amountA);
+        tokenB.transferFrom(msg.sender, address(this), amountB);
+
+        // Actualizar reservas
+        reserveA += amountA;
+        reserveB += amountB;
+    }
+
+    // Intercambiar TokenA por TokenB
+    function swapAforB(uint256 amountAIn) public {
+        require(amountAIn > 0, "Cantidad invalida");
+
+        // Calcular cantidad de TokenB a enviar
+        uint256 amountBOut = getAmountOut(amountAIn, reserveA, reserveB);
+
+        // Transferir TokenA del usuario al contrato
+        tokenA.transferFrom(msg.sender, address(this), amountAIn);
+
+        // Transferir TokenB del contrato al usuario
+        tokenB.transfer(msg.sender, amountBOut);
+
+        // Actualizar reservas
+        reserveB -= amountBOut;
+        reserveA += amountAIn;
+    }
+
+    // Intercambiar TokenB por TokenA
+    function swapBforA(uint256 amountBIn) public {
+        require(amountBIn > 0, "Cantidad invalida");
+
+        // Calcular cantidad de TokenA a enviar
+        uint256 amountAOut = getAmountOut(amountBIn, reserveB, reserveA);
+
+        // Transferir TokenB del usuario al contrato
+        tokenB.transferFrom(msg.sender, address(this), amountBIn);
+
+        // Transferir TokenA del contrato al usuario
+        tokenA.transfer(msg.sender, amountAOut);
+
+        // Actualizar reservas
+        reserveA -= amountAOut;
+        reserveB += amountBIn;
+    }
+
+    // Retirar liquidez del pool
+    function removeLiquidity(uint256 amountA, uint256 amountB) public {
+        require(amountA <= reserveA && amountB <= reserveB, "Cantidad invalida");
+
+        // Actualizar reservas
+        reserveA -= amountA;
+        reserveB -= amountB;
+
+        // Transferir tokens al proveedor de liquidez
+        tokenA.transfer(msg.sender, amountA);
+        tokenB.transfer(msg.sender, amountB);
+    }
+
+    // Función interna para calcular el monto de salida usando el modelo x * y = k
+    function getAmountOut(uint256 amountIn, uint256 reserveIn, uint256 reserveOut) internal pure returns (uint256) {
+        // Sin considerar tarifas
+        uint256 amountInWithFee = amountIn;
+        uint256 numerator = amountInWithFee * reserveOut;
+        uint256 denominator = reserveIn + amountInWithFee;
+        return numerator / denominator;
+    }
+
+
+// Función para obtener el precio de un token en términos del otro
+    function getPrice(address token) public view returns (uint256 price) {
+        require(reserveA > 0 && reserveB > 0, "Reservas insuficientes");
+        if (token == address(tokenA)) {
+            // Precio de TokenA en términos de TokenB
+            price = (reserveB * (10 ** 18)) / reserveA;
+        } else if (token == address(tokenB)) {
+            // Precio de TokenB en términos de TokenA
+            price = (reserveA * (10 ** 18)) / reserveB;
+        } else {
+            revert("Token no soportado");
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Módulo 2 | Ethereum | Clase 3
+Martes 17 de Diciembre, 2024
+
+Prof. Rubén Santana
+https://x.com/0xrubens
+
+Temas de la clase
+(continuar lo que faltó de la clase pasada)
+	* Proyecto CRUD
+	* Transferencias de ether (transfer, send, call)
+	* Proyecto de transferencia de ether
+(temas de la clase de hoy)
+	* Seguridad y buenas prácticas en la creación de Smart Contracts (design patterns)
+	* Bibliotecas, OpenZeppelin
+	* Implementación de ERC-20 y ERC-721
+	* IPFS
+	* Un vistazo a los frameworks, Scaffold-ETH (https://scaffoldeth.io)
+
+
+Links útiles
+
+Dirección del contrato King of the Ether
+https://sepolia.etherscan.io/address/0xb9956138d0b0e2583a04945e544cdc1af6e1e89d
+
+Faucet para solicitar ether
+https://faucet.aragua.org
+https://faucet.ethkipu.org
+
+IDE de programación Online
+https://remix.ethereum.org/
+
+Diapositivas
+clase2
+https://docs.google.com/presentation/d/1xGL5Dt2uWliDSIc9vI4LApY7CVfl0kkq6nCu14z7jpM/
+clase3
+https://docs.google.com/presentation/d/1ADpJP_PpwViToWNO-Ugez2CwPmFOASzTw5PO-4Dftvk/
+
+Gitbook colaborativo con toda la información
+https://eth-kipu.gitbook.io/ethereum-developer-pack
+
+Para construir contratos usando las bibliotecas de openzeppelin más rápido
+https://wizard.openzeppelin.com
+	
+para continuar el aprendizaje, retos:
+https://ethernaut.openzeppelin.com/
+https://SpeedRunEthereum.com
+
+
+Contrato para probar los mapping y los struct
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract Micontrato {
+    mapping(uint cedula => string nombre) public Datos;
+
+    function almacenar(uint _cedula, string memory _nombre) public {
+        Datos[_cedula] = _nombre;
+    }
+
+    mapping(bytes32 => int) public OtroMapping;
+
+    function almacenar2(bytes32 _dato1, int _dato2) public {
+        OtroMapping[_dato1] = _dato2;
+    }
+
+    mapping(address => uint) public balances;
+
+    // Actualiza el balance de la address que solicita la actualización
+    function cambiaBalance(uint newBalance, address user) public {
+        balances[user] += newBalance;
+    }
+}
+
+
+Contrato Token
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract MiToken {
+    uint supply = 10000;
+    string nombre = "MiToken";
+    mapping(address => uint) public balances;
+    constructor() {
+        balances[msg.sender] = supply;
+    }
+    function transfer(address para, uint monto) public {
+        require(balances[msg.sender] >= monto);
+        balances[msg.sender] -= monto;
+        balances[para] += monto;
+    }
+
+}
+
+Contrato para probar función de envío de ether
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract EnviarEther {
+    mapping(address => uint) public balances;
+
+    function enviar() public payable {
+        balances[msg.sender] += msg.value;
+    }
+
+    function retirar(uint monto) public {
+        require(balances[msg.sender] >= monto);
+        balances[msg.sender] -= monto;
+        (bool seHizo, ) = (msg.sender).call{ value: monto }("");
+        require(seHizo == true, "Transferencia fallida");
+    }
+
+    function transfer(address para, uint monto) public {
+        require(balances[msg.sender] >= monto);
+        balances[msg.sender] -= monto;
+        (bool seHizo, ) = (para).call{ value: monto }("");
+        require(seHizo == true, "Transferencia fallida");
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+Módulo 2 | Ethereum | Clase 2 
+Jueves 12 de Diciembre, 2024
+
+Prof. Rubén Santana
+https://x.com/0xrubens
+
+Temas de la clase
+	* Sintaxis, estructura de un contrato, variables (de estado, locales, globales), tipos de datos (int, uint, string, bool, bytes, arreglos, mapping, struct), funciones (visibilidad, mutabilidad, payable, constructor, fallback, receive), assertions.
+	* Proyecto CRUD
+	* Transferencias de ether (transfer, send, call)
+	* Proyecto de transferencia de ether
+
+Links útiles
+
+Para crear una frase semilla
+https://iancoleman.io/bip39/
+
+IDE de programación Online
+https://remix.ethereum.org/
+
+Faucets
+https://faucet.aragua.org
+https://faucet.ethkipu.org
+
+Para convertir unidades de ether
+https://eth-converter.com/
+
+Diapositivas
+https://docs.google.com/presentation/d/1xGL5Dt2uWliDSIc9vI4LApY7CVfl0kkq6nCu14z7jpM/
+
+Gitbook colaborativo con toda la información
+https://eth-kipu.gitbook.io/ethereum-developer-pack
+
+Para continuar el aprendizaje
+https://cryptozombies.io
+
+
+Ejemplo de codigo
+
+Contrato 1
+Para ver los tipos datos, tipos de variable, visibilidad y mutabilidad de funciones
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract Micontrato {
+    uint8 miVariable = 0;
+    uint16 miVariable2 = 65535;
+    uint miValor = 16546414561656546546546546546546546546546546546546546546546546546546546546544;
+
+    enum Estado {
+        Pendiente,
+        Aprobado,
+        Rechazado
+    }
+
+    Estado miEstado = Estado.Rechazado;
+
+    function miFuncion() public view returns(Estado){
+        return miEstado;
+    }
+
+    string miString = "Hola Mundo Hola Mundo Hola Mundo Hola Mundo Hola Mundo Hola Mundo ";
+
+    function otraFuncion(string calldata parametro) public {
+        miString = parametro;
+    }
+
+    uint[] miArregloDinamico;
+
+    function miFuncion2(uint nuevoValor) public {
+        miArregloDinamico.push(nuevoValor);
+    }
+
+    function miFuncion3() public {
+        miArregloDinamico.pop();
+    }
+
+    function mostrarArreglo() public view returns(uint[] memory){
+        return miArregloDinamico;
+    }
+
+    function funcionPure(uint valor) public pure returns(uint) {
+        return valor;
+    }
+
+    uint variableDeclarada;
+    function funcionView() public view returns(uint) {
+        return variableDeclarada;
+    }
+
+    function funcionPublica() public {
+
+    }
+
+    function funcionInterna() internal {
+
+    }
+}
+
+
+Contrato 2
+para ver la visibilidad de otras funciones y la herencia
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+import "Micontrato.sol";
+
+contract OtroContrato is Micontrato {
+    uint otroValor = miValor;
+
+    function verFuncionPublicaDelOtroContrato() public  {
+        funcionView();
+        funcionInterna();
+    }
+
+    function funcionExterna() external {
+
+    }
+
+    address public owner;
+    function cambiarOwner() public {
+        owner = msg.sender;
+    }
+
+    uint public fecha;
+    function guardarFechaActual() public {
+        fecha = block.timestamp;
+    }
+
+    uint public balanceDelContrato;
+    function enviarDineroAlContrato() public payable {
+        balanceDelContrato += msg.value;
+        // esto es lo mismo que:
+        // balanceDelContrato = balanceDelContrato + msg.value;
+    }
+
+    uint numero;
+    function incremento() public {
+        numero++;
+        // esto es lo mismo que:
+        // numero = numero + 1;
+        // numero += 1;
+    }
+
+}
+
+
+
+
+Les queda como reto hacer un CRUD;
+Y tienen la posibilidad de revisar cryptozombies.io
+
+
+
+
+
+
+
+
+----pregunta:
+    yo tengo una duda, si alguien coloca palabras de manera aleatoria (la frase semilla) al momento de recuperar contraseña en metamastk es posible acceder a la wallet correspondiente a esa combinacion de palabras (frase semilla)?, es decir solo colocando esas 12 palabras tengo acceso a esos fondos?
+    
+    Si colocas la frase con las 12 palabras en el orden correcto, si, tienes acceso a todas las wallets de esa frase semilla.
+
+
+
+
+
+
+
+Módulo 2 | Ethereum | Clase 1 
+Martes 10 de Diciembre, 2024
+
+Prof. José Lamus
+
+Nombre 
+
+0 José 
+
+1. Freddy Garcia
+2. Andrés Chanchí
+3. Carlos Leon - (Becado avalanche)
+4.gabriel rivas (becado eth)
+5. Luis Fuentes
+6. José Antolínez (Becado Avalanche)
+7 Alberto Salvador
+
+8.Luis Perdomo
+
+9.Jesus Gil 
+
+ 10Christian 
+
+11. Matias Silveira - Becado de arbitrum 
+ 
+12. Marvin Sojo - Si
+ 
+13. David Uzcategui (si)
+ 
+14. Rino Tirri - becado eth  
+ 
+15. Gabriel Crespo
+ 
+16 Leovaldo Noriega No
+
+17.Juan Carlos García.
+
+18. Alex feng wu
+
+1 Christian SuareZ
+
+2Jose Galvis (si)
+
+18 Pedro Carvajal
+19 - Jesus Galvis (si) 
+
+20 Roxana Martinez Si.
+
+21 Juan José Cammarano (No)
+
+22 José Alonso Marchini  (SI)
+23 Vicky Bettencourt
+24 Betzaith Nazareth Robles (Becado en el diplomado)
+
+25 Juan David Mayo 
+
+
+***************************************
+
+https://metamask.io/
+
+Crea una wallet para eejecicios en el diplomado 
+
+Copia la dirección publica de tu wallet aquí:
+    Jose 0x38556D23Dd7364D9b668c4b214DB57143F6FD18E Listo 
+1Freddy Garcia 0x061DA0F3dbe5C1C8730F682eD1b96baD7C4D3b07 si ok
+2Andrés Chanchí: 0x4ecF57DB88dD6b80cCe52DB98811646264c115e6 Ño
+3roxana 0xcF16A22188290790feb6Fc72C091C425BdC55c8E NO
+4Luis Fuentes 0xe7f1412e4604BD1eaBc18698F0de27aD00410A70 SI 
+5jesus galvis 0x47b43F926D08c81646833290eD4156E7ccEC7503 si tengo eth
+6Jose Galvis 0xbc731d9D5080381609aB342FE07a3686cA2B2542 |  Si tengo ETH  |  ok  ok
+8Christian 0xcD318Ce4d5F69806235E3130e9B7E6e220640E55 NO. | Enviado el ETH 
+9Marvin Sojo 0xA3541397f5d11b6a4848290AB4844a0f7cFaC7c4 No  Enviado el ETH Recibido 
+10Alberto Salvador 0x9c2913CDDA3D23cfFC0e9971c551EbACE09e3c2d no Enviado el Eth recibido
+
+11 Matias Silveira: 0x03263A0e5e1056f9A2Ef54049C623Ce9b635805f Enviuado el ETH recibido
+
+11Carlos Leon 0x1C573Fbfc6cEF80096349A96036d5b85b64fA01F - SI | ok
+12Luis Perdomo 0x59f60DeEB4AeC89eFc1dAa1B122759f72CcBA05B NO | enviado Recibido
+13Vicky 0x38Ef0437cBD395759F0b30e897c002614d5f8F40 (NO) | Enviado
+14José Antolínez 0xAB8b0E1d72Abd7A0d2B397A3B92048492aFfBec5 -  SI | OK 
+15Alex feng wu 0x788B66FA4006b4B9b4c549D3a03eD118A43B 0.05eth por faucet sent 0.009 to jose alonso,Naza betzaith, 
+16Rino Tirri: 0xe1A416e27d54033aa5BE1fEA4e1bEd819CCC5439    NO TENGO 
+17Pedro Carvajal: 0x0F99589dBEd0c129b840AA1a7CB654DB6059eB64 | Enviado
+18Juan José Cammarano: 0xD1De60c6Fe60Fa1376F9ff05DC19173c0A1fd85a Recibido (0.009)
+19David Uzcategui: 0x3f03185fEB501536c0fAa107B910502F0704bDc4 (NO) enviado 
+20Juan Carlos Garcia: 0x3c471118d8542591A721E4061C61c2d9A6043BC2 (Sí,Sepolia)
+21Juan David Mayo: 0x1Bdf88EEe4b87CEe8cceE6967CDe36c78f089D4E (no) enviado
+22Betzaith Nazareth Robles:
+0x9e4Cf3692944A238D3c10722f5d73F3B3CF78117(no)
+23.-Gabriel Rivas 0x06A35BC20C12859e73dcACD108Ce35234E7b5781 (recibido)
+ 24 Leovaldo Noriega 
+ 0xBc1F22DCb449E37e4328D5ac54fA3Ce0957f6FA4
+ (Recibido)
+ 25 - jesus Gil 0xb3280813705cE9BECDB0b6cF0a67fdD0C26CFfc1 (ahora si)
+ 26 Gabriel Crespo 0x83e86e59C1a3b5fD3AF990bD91974984c8819a1D (no)
+ 27 Jose Alonso Marchini 0x5bfa36de8214f948D42B209Fc12469435F0cd700 (no)
+ 
+ 
+ Enviar 0.009
+ 
+ 
+ *****************
+ yo aun no he recibido (rino) 0xe1A416e27d54033aa5BE1fEA4e1bEd819CCC5439  (tengo 0.009 ahora) muchas gracias 
+ 
+ 0x5bfa36de8214f948D42B209Fc12469435F0cd700 Jose Alonso  ya recivi
+ 
+ Vicky 0x38Ef0437cBD395759F0b30e897c002614d5f8F40  AHORA SIIII
+ 
+ roxana 0xcF16A22188290790feb6Fc72C091C425BdC55c8E listi
+ 
+ Jose Antolinez | Enviado a Gabriel Rivas, Leovaldo y Jesus Gil
+ 
+Betzaith Nazareth Robles:
+0x9e4Cf3692944A238D3c10722f5d73F3B3CF78117(Aún no recibido)
+ 
+ ***********************************
+ 
+ https://remix.ethereum.org/
+ 
+ File explorer
+ 
+ 1 Crear un espacio de trabajo 
+ 2 Van a crear una carpeta para la clase 
+ 3 Van a crear un archivo Register.sol
+ 
+ 
+ Copia y pega el siguiente codigo en el editor de remix 
+ 
+ //Inicio 
+ // SPDX-License-Identifier: MIT
+pragma solidity 0.8.19;
+ 
+contract Register {
+    string private storedInfo;
+
+    function setInfo(string memory myInfo) external {
+        storedInfo = myInfo;
+    }
+
+    function getInfo() external view returns (string memory) {
+        return storedInfo;
+    }
+}
+
+ //Fin
+ 
+ ***********
+ 
+0 José | Listo 
+1 José Antolínez | Listo
+2 Rino Tirri Listo
+3 Vicky listo
+4 gabriel rivas |WorkSpace-carpeta-Register.sol Listo
+5 Luis Fuentes Listo
+6 Gabriel Crespo Listo
+6roxana martinez listo
+7Jose Alonso Marchini | Listo
+8 Juan José Cammarano (Listo)
+9 Luis Perdomo | Listo
+10. Andrés Chanchí // Listo
+11 Matias Silveira listo
+12 Marvin Sojo - Listo
+13 Jesus Gil (me tarde concectando el git, mas que todo crando el token )
+14 Carlos Leon - Listo
+15 jesus galvis listo. 
+16 Freddy Garcia - Listo
+17 alberto salvador - listo
+18 Alex feng wu - Listo
+19 Pedro Carvajal - Listo
+Juan Carlos Garcia - Listo 👍
+Jose galvis listo
+Leovaldo Noriega listo
+David Uzcategui Listo
+
+
+(mit license:
+    MIT License
+
+Copyright (c) 2024 ( tu nombre)
+  
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+)
+
+*****************
+
+2 Solidity compiler
+
+Cambia a la versión del compilado 0.8.19 
+Habilita el auto compile 
+
+
+3 Deploy & run transactions
+
+0 José 0xe6DA9AD065028a17BE3F22B45A82Fb75198Ba7Ef Listo 
+1 Vicky 0xB35eca982d768125AD698ec0dD70f035FDcbC814 LISTO
+2 Matias Silveira 0xd9145CCE52D386f254917e481eB44e9943F39138 (listo)
+3 Rino Tirri 0x7524e7A29bcF94cdd01026303DD241eAc951Ff17 (listo)
+4 Juan Carlos Garcia 0x0AD992Ed3587bB235b2f60F4dCc6468D49e06A1C (List0 - republicado)
+5 Luis Fuentes 0x94f1cCf8C6b8Fe06bB31318D84A5e66Dd24F5519 Listo
+6 Juan José Cammarano 0xc6a85aF5958d718A0444bB4dC550D4e348642ad9 (Listo Set y GetInfo)
+7 freddy garcia 0x0CC2293883cC753Fe29abDcc81E17A3E8E72C321 - listo
+8 José Antolinez 0x9ad357f7b9100f7eb3e8434322cc0d21e3f0b57f | SetInfo/GetInfo realizado
+9Jose Alonso 0x2e343902Ef69B71BF6A0fc95f2bC38Bf3660acD6 (listo)
+10. Marvin Sojo - 0x6a9686cef1793724e94ae367ee626a44b25c15ec - listo
+11 Pedro Carvajal - 0x69aCcf3c4e6b3C2fB3A26fB0a242C8FDBF0317B5 - Listo
+12 Gabriel Rivas - :q (listo)(listo)(listo)
+13- jesus gil 0x1EaC27898BA06935B4Ec1Ef9ab7d8292c8421789 listo
+14. Alex feng wu 0x46DD26f6358a92821EE7741dc4FA26a1535d6A97 Listo
+15. Gabriel Crespo 0xE6e9eb72B4Fc110Bcd1bF496B6153815015d6557 Listo
+16. alberto salvador 0xa2b3888fce83ff59577af1cd3ead648d982746fe
+17. Luis Perdomo 0x7a8c0A9571eC0Dd6330F371c658d1E18E3107012 Listo
+18 Jose Galvis 0xa2E119Ad282647218e8E514F7475d7B6C2A5D448 listo
+19 David Uzcategui 0xf7E0C07955c7A058F069Ef21a8d493b113860dEe Listo
+20 Leovaldo Noriega 
+Si pude hacerla, pero en el teléfono es un infierno.
+21 Andres Chanchi
+Ya lo hago más tarde, estoy en teléfono
+
+**********
+A alguien le falta ETHsepolia?
+
+Asistencia de la clase 1: https://forms.gle/ARxVhSbvKjoGiZXy8
+
+
+
+ // SPDX-License-Identifier: MIT
+
+pragma solidity ^0.8.0;
+
+contract MiPrimerCRUD {
+    string item;
+
+    function createItem(string memory newItem) public {
+        item = newItem;
+    }
+
+    function readItem() public view returns (string memory) {
+        return item;
+    }
+
+    function updateItem(string memory editItem) public {
+        item = editItem;
+    }
+
+    function deleteItem() public {
+        item = "";
+    }
+}
+ 
+-------------------------------------------------
+BlockChains Capa 2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

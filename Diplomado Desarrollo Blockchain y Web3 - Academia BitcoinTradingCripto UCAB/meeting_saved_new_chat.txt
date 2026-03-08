@@ -1,0 +1,311 @@
+17:41:05 From Vicky Bettencourt To Everyone:
+	Si
+	
+17:41:13 From Matias Silveira To Everyone:
+	si
+	
+17:42:25 From Gabriel Rivas To Everyone:
+	paselas al chat profe
+	
+17:46:06 From Wolfcito Ushiña To Everyone:
+	notification.service.ts
+	
+17:54:09 From Betzaith Nazareth Robles To Everyone:
+	Por ahora no profe Luis todo entendido
+	
+17:56:06 From Wolfcito Ushiña To Everyone:
+	https://staging.push.org/
+	
+18:04:50 From Juan Jose Cammarano To Everyone:
+	Es similar a cuando se unen a websockets?
+	
+18:15:45 From Wolfcito Ushiña To Everyone:
+	notification-section.component.tsx
+	
+18:24:02 From Juan Carlos Garcia To Everyone:
+	0x3c471118d8542591A721E4061C61c2d9A6043BC2
+	
+18:25:28 From Juan Carlos Garcia To Everyone:
+	Replying to "0x3c471118d8542591A721E4061C61c2d9A6043BC2":
+	Result
+	
+18:25:31 From Juan Carlos Garcia To Everyone:
+	Replying to "0x3c471118d8542591A721E4061C61c2d9A6043BC2":
+	{9FA27D87-3D06-44EC-9072-5832BF0787A6}.png
+	
+18:25:58 From roxana martinez To Everyone:
+	Replying to "0x3c471118d8542591A721E4061C61c2d9A6043BC2":
+	genial
+	
+18:28:21 From Gabriel Rivas To Everyone:
+	Replying to "0x3c471118d8542591A721E4061C61c2d9A6043BC2":
+	Profe puede pasar todos los archivos que Usted edito
+	
+18:28:42 From Rino Tirri To Everyone:
+	1
+	
+18:28:44 From Gabriel Rivas To Everyone:
+	2
+	
+18:28:44 From Diana Rodriguez To Everyone:
+	1
+	
+18:28:47 From Betzaith Nazareth Robles To Everyone:
+	1
+	
+18:28:46 From Andres Chanchi To Everyone:
+	1
+	
+18:28:48 From Juan Jose Cammarano To Everyone:
+	1
+	
+18:28:50 From jesus gil To Everyone:
+	1
+	
+18:28:51 From Juan Carlos Garcia To Everyone:
+	3
+	
+18:28:52 From Vicky Bettencourt To Everyone:
+	1
+	
+18:28:56 From Marvin Sojo To Everyone:
+	1
+	
+18:29:03 From Juan Carlos Garcia To Everyone:
+	1+2
+	
+18:29:22 From Vicky Bettencourt To Everyone:
+	Si
+	
+18:29:31 From Betzaith Nazareth Robles To Everyone:
+	Sip profe Luis chévere
+	
+18:43:30 From Diana Rodriguez To Everyone:
+	2
+	
+18:43:31 From Vicky Bettencourt To Everyone:
+	2
+	
+18:43:34 From jesus gil To Everyone:
+	2
+	
+18:43:34 From Luis Perdomo To Everyone:
+	2
+	
+18:43:36 From Juan Jose Cammarano To Everyone:
+	2
+	
+18:43:37 From Pedro Carvajal To Everyone:
+	2
+	
+18:43:37 From Luis Fuentes To Everyone:
+	2
+	
+18:43:42 From Gabriel Rivas To Everyone:
+	2
+	
+18:44:07 From Gabriel Rivas To Everyone:
+	Profe puede pasar todos los archivos que Usted creó, porque todo se entendió, ya debemos tener todos o casi todos el scaffold corriendo. el app.tsx pero con la interfaz para enviar mensajes. El componente que creó etc.
+	
+18:50:13 From Wolfcito Ushiña To Everyone:
+	yarn install && yarn next:format
+	
+18:58:47 From Gabriel Rivas To Everyone:
+	{EC862576-CFB0-4879-AED3-9E9616FB58CF}.png
+	
+18:59:01 From Gabriel Rivas To Everyone:
+	Aquí lo tienes
+	
+19:00:01 From Wolfcito Ushiña To Everyone:
+	https://comms.push.org/docs/notifications/build/get-started/
+	
+19:01:35 From Wolfcito Ushiña To Everyone:
+	npm install @pushprotocol/restapi@latest ethers@^5.7
+	yarn add @pushprotocol/restapi@latest ethers@^5.7
+	Pnpm add @pushprotocol/restapi@latest ethers@^5.7
+	
+19:02:11 From Juan Carlos Garcia To Everyone:
+	2
+	
+19:02:15 From Vicky Bettencourt To Everyone:
+	1
+	
+19:02:20 From Andres Chanchi To Everyone:
+	Si
+	
+19:02:29 From Vicky Bettencourt To Everyone:
+	disculpa en staging tengo el canal
+	
+19:03:05 From Juan Carlos Garcia To Everyone:
+	agregar el chain
+	
+19:03:07 From jesus galvis To Everyone:
+	Cambiar la red en el scaffold
+	
+19:03:08 From Juan Carlos Garcia To Everyone:
+	chain.mainnet
+	
+19:03:16 From Juan Jose Cammarano To Everyone:
+	Primero cambiar en dónde decía sepolia
+	
+19:03:24 From Juan Jose Cammarano To Everyone:
+	Había una parte que era algo.sepolia
+	
+19:09:19 From Wolfcito Ushiña To Everyone:
+	npx create-next-app@latest notiticacion-app
+	
+19:12:21 From Wolfcito Ushiña To Everyone:
+	npm i push-express
+	
+19:12:58 From Wolfcito Ushiña To Everyone:
+	npx push-express add notification
+	
+19:15:50 From jesus galvis To Everyone:
+	0x47b43F926D08c81646833290eD4156E7ccEC7503
+	
+19:17:09 From jesus galvis To Everyone:
+	{71D45379-D254-46CD-A51D-034D5936AE19}.png
+	
+19:19:37 From Juan Carlos Garcia To Everyone:
+	super rapido
+	
+19:19:45 From Vicky Bettencourt To Everyone:
+	Es mucho más simplificado el proceso
+	
+19:20:55 From Wolfcito Ushiña To Everyone:
+	https://github.com/wolfcito/notiticacion-app
+	
+19:21:04 From Juan Carlos Garcia To Everyone:
+	npm install push-express
+	este comando no se ejecuta en mi pc
+	
+19:21:21 From Wolfcito Ushiña To Everyone:
+	npx push-express add notification
+	
+19:21:22 From Juan Carlos Garcia To Everyone:
+	ok
+	
+19:21:37 From Wolfcito Ushiña To Everyone:
+	https://www.npmjs.com/package/push-express
+	
+19:21:46 From Juan Carlos Garcia To Everyone:
+	Listo!!
+	
+	funcionó
+	
+19:24:10 From Gabriel Rivas To Everyone:
+	Que tenga su cuenta abierta en push y conocer su wallet
+	
+19:31:12 From Eventos2 UCAB To Everyone:
+	Disculpen la Interrupción
+	Link para la ASISTENCIA
+	https://forms.gle/RLRpPypBcnaEfUcz8
+	Betzaith Nazareth Robles, jesus gil:👍
+	
+19:31:45 From Betzaith Nazareth Robles To Everyone:
+	Replying to "Disculpen la Interrupción Link para la ASISTENCIA...":
+	Graciass
+	
+19:33:53 From Wolfcito Ushiña To Everyone:
+	https://comms.push.org/docs/notifications/build/send-notification-via-smart-contract/
+	
+19:41:59 From Vicky Bettencourt To Everyone:
+	Si
+	
+19:53:25 From Eventos2 UCAB To Everyone:
+	Disculpen la Interrupción nuevamente
+	Link para la ASISTENCIA
+	https://forms.gle/RLRpPypBcnaEfUcz8
+	
+19:59:32 From jesus galvis To Everyone:
+	{DDF28B49-6316-40B9-B8EB-4538138ACD46}.png
+	
+20:02:07 From Wolfcito Ushiña To Everyone:
+	https://github.com/wolfcito/notiticacion-app
+	Andres Chanchi:👍
+	
+20:03:54 From Juan Jose Cammarano To Everyone:
+	Ninguna duda
+	
+20:04:09 From Betzaith Nazareth Robles To Everyone:
+	Buenas noches profe Anibal
+	
+20:05:27 From Betzaith Nazareth Robles To Everyone:
+	1
+	
+20:05:26 From roxana martinez To Everyone:
+	1
+	
+20:05:26 From Alex Feng To Everyone:
+	1
+	
+20:05:27 From Alberto Salvador To Everyone:
+	1
+	
+20:05:27 From jesus galvis To Everyone:
+	1
+	
+20:05:27 From Diana Rodriguez To Everyone:
+	1
+	
+20:05:27 From David Uzcategui To Everyone:
+	1
+	
+20:05:28 From Luis Fuentes To Everyone:
+	1
+	
+20:05:28 From Vicky Bettencourt To Everyone:
+	1
+	
+20:05:28 From Rino Tirri To Everyone:
+	1
+	
+20:05:29 From Luis Perdomo To Everyone:
+	1
+	
+20:05:29 From Marvin Sojo To Everyone:
+	1
+	
+20:05:31 From Gabriel Rivas To Everyone:
+	1
+	
+20:05:31 From Juan Jose Cammarano To Everyone:
+	1
+	
+20:05:32 From Andres Chanchi To Everyone:
+	1
+	
+20:06:22 From Alex Feng To Everyone:
+	jajaj
+	roxana martinez:😯
+	
+20:10:04 From Gabriel Rivas To Everyone:
+	jeje
+	
+20:10:23 From Jose Antolinez To Everyone:
+	tengo un blazer al lado
+	
+20:10:39 From David Uzcategui To Everyone:
+	no me sirve la camara
+	
+20:10:42 From Gabriel Rivas To Everyone:
+	No tengo cámara en esta pc de escritorio, para jueves busco una jeje
+	
+20:10:47 From Luis Perdomo To Everyone:
+	valee
+	
+20:11:18 From David Uzcategui To Everyone:
+	para el jueves busco una camara
+	
+20:11:25 From David Uzcategui To Everyone:
+	saludos profesor
+	
+20:11:37 From Betzaith Nazareth Robles To Everyone:
+	El jueves me maquillo😂 
+	
+20:11:44 From Gabriel Rivas To Everyone:
+	Los que vivimos afuera vamos tambien
+	
+20:11:48 From roxana martinez To Everyone:
+	me avisa con tiempo
+	
